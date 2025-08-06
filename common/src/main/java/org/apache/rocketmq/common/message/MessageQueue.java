@@ -21,7 +21,7 @@ import java.io.Serializable;
 public class MessageQueue implements Comparable<MessageQueue>, Serializable {
     private static final long serialVersionUID = 6191200464116433425L;
     private String topic;
-    private String brokerName;
+    private String brokerName;//todo 一个brokerName代表一个brokerSet（或者说broker组（有master和slave））这一点非常重要，，客户端只需要通过brokerName+topic+queueId发送消息即可，而不需要关心具体发送到了哪一台机器上
     private int queueId;
 
     public MessageQueue() {

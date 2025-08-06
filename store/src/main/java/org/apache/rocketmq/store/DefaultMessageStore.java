@@ -64,11 +64,13 @@ public class DefaultMessageStore implements MessageStore {
     private static final Logger log = LoggerFactory.getLogger(LoggerName.STORE_LOGGER_NAME);
 
     private final MessageStoreConfig messageStoreConfig;
-    // CommitLog
+    // CommitLog  todo 物理存储文件类（混合topic信息叠加存储，用offset记录进行标记消费进度）
     private final CommitLog commitLog;
 
+    //todo 逻辑文件存储 ConsumeQueue属于CommitLog的索引文件，用于支持高性能检索（index用于支持高性能查询）
     private final ConcurrentMap<String/* topic */, ConcurrentMap<Integer/* queueId */, ConsumeQueue>> consumeQueueTable;
 
+    //todo consumeQueue文件的刷盘线程
     private final FlushConsumeQueueService flushConsumeQueueService;
 
     private final CleanCommitLogService cleanCommitLogService;
@@ -78,15 +80,17 @@ public class DefaultMessageStore implements MessageStore {
     private final IndexService indexService;
 
     private final AllocateMappedFileService allocateMappedFileService;
-
+    //todo commitLog转发服务，根据commitLog消息分发，用于构建ConsumeQueue和index文件
     private final ReputMessageService reputMessageService;
 
+    //主从同步的高可用实现
     private final HAService haService;
 
     private final ScheduleMessageService scheduleMessageService;
 
     private final StoreStatsService storeStatsService;
 
+    //消息的堆内存缓存，用于异步刷盘的实现
     private final TransientStorePool transientStorePool;
 
     private final RunningFlags runningFlags = new RunningFlags();
@@ -135,7 +139,7 @@ public class DefaultMessageStore implements MessageStore {
 
         this.transientStorePool = new TransientStorePool(messageStoreConfig);
 
-        if (messageStoreConfig.isTransientStorePoolEnable()) {
+        if (messageStoreConfig.isTransientStorePoolEnable()) {//必须开启才能使用异步刷盘
             this.transientStorePool.init();
         }
 
@@ -308,7 +312,7 @@ public class DefaultMessageStore implements MessageStore {
             return new PutMessageResult(PutMessageStatus.SERVICE_NOT_AVAILABLE, null);
         }
 
-        if (BrokerRole.SLAVE == this.messageStoreConfig.getBrokerRole()) {
+        if (BrokerRole.SLAVE == this.messageStoreConfig.getBrokerRole()) {//todo slave节点没有消息存储的能力，只有master可以消息存储
             long value = this.printTimes.getAndIncrement();
             if ((value % 50000) == 0) {
                 log.warn("message store is slave mode, so putMessage is forbidden ");

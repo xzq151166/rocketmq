@@ -684,7 +684,7 @@ public class BrokerController {
 
             @Override
             public void run() {
-                try {
+                try {//todo 每隔30s会主动跟NameSever上报，以表示自己处于活跃中
                     BrokerController.this.registerBrokerAll(true, false);
                 } catch (Throwable e) {
                     log.error("registerBrokerAll Exception", e);

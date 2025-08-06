@@ -154,7 +154,7 @@ public class BrokerStartup {
                 }
             }
 
-            switch (messageStoreConfig.getBrokerRole()) {
+            switch (messageStoreConfig.getBrokerRole()) {//todo broker启动时，如何选主的？答：4.5版本之前是配置绝对一切，不支持自动选主，也就是说固定，后面是Dledger协议，会自动切换
                 case ASYNC_MASTER:
                 case SYNC_MASTER:
                     brokerConfig.setBrokerId(MixAll.MASTER_ID);

@@ -664,9 +664,9 @@ public class CommitLog {
                 // Determine whether to wait
                 if (service.isSlaveOK(result.getWroteOffset() + result.getWroteBytes())) {
                     GroupCommitRequest request = new GroupCommitRequest(result.getWroteOffset() + result.getWroteBytes());
-                    service.putRequest(request);
-                    service.getWaitNotifyObject().wakeupAll();
-                    boolean flushOK =
+                    service.putRequest(request);//todo 需要同步给slave的，会被包装成GroupCommitRequest交给groupTransferService
+                    service.getWaitNotifyObject().wakeupAll();//todo 唤醒所有的slave同步（这里实际上是唤醒WriteSocketService给slave进复制回写）
+                    boolean flushOK =//todo 复制的状态，等待同步的结果
                         request.waitForFlush(this.defaultMessageStore.getMessageStoreConfig().getSyncFlushTimeout());
                     if (!flushOK) {
                         log.error("do sync transfer other node, wait return, but failed, topic: " + messageExt.getTopic() + " tags: "

@@ -33,8 +33,8 @@ public class HAConnection {
     private final HAService haService;
     private final SocketChannel socketChannel;
     private final String clientAddr;
-    private WriteSocketService writeSocketService;
-    private ReadSocketService readSocketService;
+    private WriteSocketService writeSocketService;// todo 主master同步复制消息的核心线程，主节点向从节点推送数据的“生产者”，确保master->slave数据同步
+    private ReadSocketService readSocketService;// todo master接受slave同步消费偏移量同步的线程，这两个玩意是分开工作的，但是隶属于同一个connection，主节点监听从节点反馈的“消费者”，维护同步消费进度
 
     private volatile long slaveRequestOffset = -1;
     private volatile long slaveAckOffset = -1;
@@ -49,7 +49,7 @@ public class HAConnection {
         this.socketChannel.socket().setReceiveBufferSize(1024 * 64);
         this.socketChannel.socket().setSendBufferSize(1024 * 64);
         this.writeSocketService = new WriteSocketService(this.socketChannel);
-        this.readSocketService = new ReadSocketService(this.socketChannel);
+        this.readSocketService = new ReadSocketService(this.socketChannel);//todo 采用同一个socketChannel通信，这也是一大特色
         this.haService.getConnectionCount().incrementAndGet();
     }
 

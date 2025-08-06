@@ -129,6 +129,7 @@ public class MQClientInstance {
         this.nettyClientConfig.setClientCallbackExecutorThreads(clientConfig.getClientCallbackExecutorThreads());
         this.nettyClientConfig.setUseTLS(clientConfig.isUseTLS());
         this.clientRemotingProcessor = new ClientRemotingProcessor(this);
+        // todo 注册MQClient，会注册registerProcesser，这些processer一一对应了客户端的请求相应的先天能力，客户端包括消费者和生产者，这是通信能力的组件初始化
         this.mQClientAPIImpl = new MQClientAPIImpl(this.nettyClientConfig, this.clientRemotingProcessor, rpcHook, clientConfig);
 
         if (this.clientConfig.getNamesrvAddr() != null) {
@@ -235,9 +236,9 @@ public class MQClientInstance {
                     // Start various schedule tasks
                     this.startScheduledTask();
                     // Start pull service
-                    this.pullMessageService.start();
+                    this.pullMessageService.start();//todo 定时从broker中拉取消息，所谓的pull和push模式的核心调度器
                     // Start rebalance service
-                    this.rebalanceService.start();
+                    this.rebalanceService.start();//todo 负载均衡，再平衡调度器
                     // Start push service
                     this.defaultMQProducer.getDefaultMQProducerImpl().start(false);
                     log.info("the client factory [{}] start OK", this.clientId);
@@ -261,7 +262,7 @@ public class MQClientInstance {
 
                 @Override
                 public void run() {
-                    try {
+                    try {//todo 支持环境变量中获取NameServer地址
                         MQClientInstance.this.mQClientAPIImpl.fetchNameServerAddr();
                     } catch (Exception e) {
                         log.error("ScheduledTask fetchNameServerAddr exception", e);

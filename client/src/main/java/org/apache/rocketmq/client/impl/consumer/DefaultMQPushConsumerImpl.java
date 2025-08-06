@@ -197,7 +197,7 @@ public class DefaultMQPushConsumerImpl implements MQConsumerInner {
     }
 
     public void pullMessage(final PullRequest pullRequest) {
-        final ProcessQueue processQueue = pullRequest.getProcessQueue();
+        final ProcessQueue processQueue = pullRequest.getProcessQueue();//todo processQueue消费队列，非常重要的数据结构，从broker获取到消息后会先暂存到这里，然后由异步线程进行消费，通常检查是否有消息挤压也是通过监控这个数据结构
         if (processQueue.isDropped()) {
             log.info("the pull request[{}] is dropped.", pullRequest.toString());
             return;
@@ -595,11 +595,11 @@ public class DefaultMQPushConsumerImpl implements MQConsumerInner {
 
                 if (this.getMessageListenerInner() instanceof MessageListenerOrderly) {
                     this.consumeOrderly = true;
-                    this.consumeMessageService =
+                    this.consumeMessageService =// todo 单队列顺序消费，或者线程池串行，严格顺序性
                         new ConsumeMessageOrderlyService(this, (MessageListenerOrderly) this.getMessageListenerInner());
                 } else if (this.getMessageListenerInner() instanceof MessageListenerConcurrently) {
                     this.consumeOrderly = false;
-                    this.consumeMessageService =
+                    this.consumeMessageService =// todo 并行消费模式，允许单队列乱序，跨队列多线程消费，吞吐量优先
                         new ConsumeMessageConcurrentlyService(this, (MessageListenerConcurrently) this.getMessageListenerInner());
                 }
 

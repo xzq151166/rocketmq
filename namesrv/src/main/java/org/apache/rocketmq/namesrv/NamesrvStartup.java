@@ -127,6 +127,18 @@ public class NamesrvStartup {
 
             return controller;
         } catch (Throwable e) {
+
+
+
+
+
+
+
+
+
+
+
+
             e.printStackTrace();
             System.exit(-1);
         }
